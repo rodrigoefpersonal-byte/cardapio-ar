@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Painel do restaurante · Cardápio AR</title>
+  <link rel="stylesheet" href="css/app.css">
+  <script src="vendor/qrcode.js"></script>
+  <script>self.ModelViewerElement = { dracoDecoderLocation: new URL('vendor/draco/', location.href).href };</script>
+  <script type="module" src="vendor/model-viewer.min.js"></script>
+  <style>
+    .painel { max-width: 980px; margin: 0 auto; padding: 24px 18px 80px; }
+    .painel h1 { margin-bottom: 4px; }
+    .painel > p { color: var(--suave); margin-top: 0; }
+    .bloco { background: var(--cartao); border: 1px solid var(--linha); border-radius: var(--raio); padding: 20px; margin-top: 22px; }
+    .bloco h2 { font: 600 1.25rem var(--serifa); margin: 0 0 4px; }
+    .bloco > p { color: var(--suave); margin: 0 0 16px; font-size: .92rem; }
+    .campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; align-items: end; }
+    label { display: grid; gap: 4px; font-size: .82rem; font-weight: 600; color: var(--suave); }
+    input, select {
+      font: 1rem var(--sans); padding: 9px 10px; border: 1px solid var(--linha); border-radius: 10px;
+      background: var(--fundo); color: var(--tinta); width: 100%;
+    }
+    .botao {
+      font: 600 .95rem var(--sans); border: 0; border-radius: 10px; padding: 11px 16px; cursor: pointer;
+      background: var(--destaque); color: #fff;
+    }
+    .botao.secundario { background: #efe5d9; color: var(--tinta); }
+    .acoes { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .grade-qr { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; margin-top: 18px; }
+    .cartao-qr {
+      border: 1px dashed #d8c8b8; border-radius: 14px; padding: 14px; text-align: center; background: #fff;
+      break-inside: avoid;
+    }
+    .cartao-qr svg { width: 100%; height: auto; display: block; }
+    .cartao-qr strong { display: block; font: 600 1.15rem var(--serifa); margin-top: 6px; }
+    .cartao-qr span { display: block; font-size: .78rem; color: var(--suave); }
+    .cartao-qr a { display: block; font-size: .7rem; color: var(--suave); word-break: break-all; margin-top: 6px; }
+
+    .conferir { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; margin-top: 8px; }
+    @media (max-width: 760px) { .conferir { grid-template-columns: 1fr; } }
+    .soltar {
+      border: 2px dashed #d8c8b8; border-radius: 14px; min-height: 320px; display: grid; place-items: center;
+      text-align: center; color: var(--suave); padding: 16px; background: var(--fundo); position: relative; overflow: hidden;
+    }
+    .soltar.arrastando { border-color: var(--destaque); background: #f6e7dc; }
+    .soltar model-viewer { position: absolute; inset: 0; }
+    .resultado ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    .resultado li { padding: 10px 12px; border-radius: 10px; background: var(--fundo); font-size: .92rem; }
+    .resultado li.ok { background: #e7f1e7; }
+    .resultado li.alerta { background: #fbe9dc; }
+    .resultado li.erro { background: #f9dcdc; }
+    pre { background: #2a2421; color: #f6efe7; padding: 12px; border-radius: 10px; overflow-x: auto; font-size: .8rem; }
+
+    @media print {
+      body { background: #fff; }
+      .painel > h1, .painel > p, .bloco:not(#bloco-qr), #bloco-qr > h2, #bloco-qr > p, .campos, .acoes { display: none !important; }
+      .bloco { border: 0; padding: 0; margin: 0; }
+      .grade-qr { grid-template-columns: repeat(3, 1fr); gap: 10mm; }
+      .cartao-qr { border: 1px dashed #999; }
+    }
+  </style>
+</head>
+<body>
+  <main class="painel">
+    <h1>Painel do restaurante</h1>
+    <p>Gere os QR Codes das mesas e confira se cada modelo 3D está em tamanho real antes de publicar.</p>
+
+    <section class="bloco" id="bloco-qr">
+      <h2>QR Codes</h2>
+      <p>Um QR por mesa abre o cardápio já com o número da mesa. Também dá para gerar o QR de um prato só (para um display na mesa ou na vitrine).</p>
+      <div class="campos">
+        <label>Endereço do cardápio
+          <input id="qr-base" type="url" placeholder="https://seusite.com/cardapio/">
+        </label>
+        <label>Restaurante (arquivo em data/)
+          <input id="qr-slug" value="cardapio" pattern="[a-z0-9-]+">
+        </label>
+        <label>Tipo
+          <select id="qr-tipo">
+            <option value="mesas">Uma por mesa</option>
+            <option value="prato">Um prato específico</option>
+          </select>
+        </label>
+        <label id="qr-campo-mesas">Mesas (ex.: 1-12 ou 1,2,5,VIP)
+          <input id="qr-mesas" value="1-12">
+        </label>
+        <label id="qr-campo-prato" hidden>Prato
+          <select id="qr-prato"></select>
+        </label>
+      </div>
+      <div class="acoes">
+        <button class="botao" id="qr-gerar" type="button">Gerar QR Codes</button>
+        <button class="botao secundario" id="qr-imprimir" type="button" disabled>Imprimir</button>
+      </div>
+      <div class="grade-qr" id="qr-grade"></div>
+    </section>
+
+    <section class="bloco">
+      <h2>Conferir modelo 3D</h2>
+      <p>Solte aqui o arquivo <code>.glb</code> do prato escaneado. O painel mede o modelo e avisa se a escala ou o peso do arquivo estão errados.</p>
+      <div class="conferir">
+        <div class="soltar" id="soltar">
+          <div id="soltar-texto">
+            <p><strong>Arraste o arquivo .glb para cá</strong><br>ou</p>
+            <label class="botao secundario" style="display:inline-block">Escolher arquivo
+              <input id="arquivo" type="file" accept=".glb,model/gltf-binary" hidden>
+            </label>
+          </div>
+        </div>
+        <div class="resultado" id="resultado">
+          <ul><li>Nenhum modelo carregado ainda.</li></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    const $ = (s) => document.querySelector(s);
+    const pastaAtual = location.href.replace(/[^/]*([?#].*)?$/, '');
+    $('#qr-base').value = pastaAtual;
+
+    // ---------- QR Codes ----------
+    async function carregarPratos() {
+      const slug = $('#qr-slug').value.replace(/[^a-z0-9-]/gi, '');
+      try {
+        const r = await fetch(`data/${slug}.json`, { cache: 'no-cache' });
+        const dados = await r.json();
+        $('#qr-prato').replaceChildren(...dados.pratos.map((p) => new Option(p.nome + (p.modelo ? ' (3D)' : ''), p.id)));
+        return dados;
+      } catch { $('#qr-prato').replaceChildren(new Option('— não encontrei data/' + slug + '.json —', '')); return null; }
+    }
+
+    function listaMesas(texto) {
+      const mesas = [];
+      for (const parte of texto.split(',').map((s) => s.trim()).filter(Boolean)) {
+        const m = parte.match(/^(\d+)\s*-\s*(\d+)$/);
+        if (m) for (let i = +m[1]; i <= Math.min(+m[2], +m[1] + 199); i++) mesas.push(String(i));
+        else mesas.push(parte.replace(/[^\w-]/g, ''));
+      }
+      return mesas.filter(Boolean).slice(0, 200);
+    }
+
+    function cartaoQR(url, titulo, subtitulo) {
+      const qr = qrcode(0, 'M');
+      qr.addData(url);
+      qr.make();
+      const div = document.createElement('div');
+      div.className = 'cartao-qr';
+      div.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+      const t = document.createElement('strong'); t.textContent = titulo;
+      const s = document.createElement('span'); s.textContent = subtitulo;
+      const a = document.createElement('a'); a.href = url; a.textContent = url; a.target = '_blank';
+      div.append(t, s, a);
+      return div;
+    }
+
+    async function gerar() {
+      const base = new URL('index.html', $('#qr-base').value.trim() || pastaAtual);
+      const slug = $('#qr-slug').value.replace(/[^a-z0-9-]/gi, '') || 'cardapio';
+      if (slug !== 'cardapio') base.searchParams.set('r', slug);
+      const dados = await carregarPratos();
+      const nome = dados?.restaurante?.nome || '';
+      const grade = $('#qr-grade');
+      grade.replaceChildren();
+
+      if ($('#qr-tipo').value === 'mesas') {
+        for (const mesa of listaMesas($('#qr-mesas').value)) {
+          const u = new URL(base); u.searchParams.set('mesa', mesa);
+          grade.append(cartaoQR(u.href, `Mesa ${mesa}`, `${nome} · Aponte a câmera para ver o cardápio em 3D`));
+        }
+      } else {
+        const id = $('#qr-prato').value;
+        const prato = dados?.pratos.find((p) => p.id === id);
+        if (!prato) return;
+        const u = new URL(base); u.hash = `prato=${id}`;
+        grade.append(cartaoQR(u.href, prato.nome, `${nome} · Veja este prato na sua mesa`));
+      }
+      $('#qr-imprimir').disabled = !grade.children.length;
+    }
+
+    $('#qr-tipo').addEventListener('change', () => {
+      const prato = $('#qr-tipo').value === 'prato';
+      $('#qr-campo-prato').hidden = !prato;
+      $('#qr-campo-mesas').hidden = prato;
+    });
+    $('#qr-slug').addEventListener('change', carregarPratos);
+    $('#qr-gerar').addEventListener('click', gerar);
+    $('#qr-imprimir').addEventListener('click', () => print());
+    carregarPratos();
+
+    // ---------- Conferir modelo ----------
+    const zona = $('#soltar');
+    let urlAnterior = null;
+
+    function item(classe, texto) {
+      const li = document.createElement('li');
+      li.className = classe; li.textContent = texto;
+      return li;
+    }
+
+    async function conferir(arquivo) {
+      if (!arquivo) return;
+      if (!/\.glb$/i.test(arquivo.name)) {
+        const lista = document.createElement('ul');
+        lista.append(item('erro', 'Envie um arquivo .glb (glTF binário). Exporte assim no Blender, Polycam ou Reality Composer.'));
+        $('#resultado').replaceChildren(lista);
+        return;
+      }
+      if (urlAnterior) URL.revokeObjectURL(urlAnterior);
+      urlAnterior = URL.createObjectURL(arquivo);
+
+      await customElements.whenDefined('model-viewer');
+      const mv = document.createElement('model-viewer');
+      mv.setAttribute('camera-controls', '');
+      mv.setAttribute('loading', 'eager'); // carrega mesmo fora da tela
+      mv.setAttribute('shadow-intensity', '1');
+      mv.setAttribute('environment-image', 'neutral');
+      mv.setAttribute('camera-orbit', '0deg 60deg auto');
+      mv.src = urlAnterior;
+      $('#soltar-texto').hidden = true;
+      zona.querySelector('model-viewer')?.remove();
+      zona.append(mv);
+      zona.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      const lista = document.createElement('ul');
+      $('#resultado').replaceChildren(lista);
+      lista.append(item('', 'Carregando…'));
+
+      mv.addEventListener('error', () => {
+        lista.replaceChildren(item('erro', 'Não consegui abrir o arquivo. Ele pode estar corrompido ou usar uma extensão não suportada.'));
+      }, { once: true });
+
+      mv.addEventListener('load', () => {
+        const d = mv.getDimensions();
+        const cm = (m) => (m * 100).toFixed(1);
+        const maior = Math.max(d.x, d.y, d.z);
+        const mb = arquivo.size / 1048576;
+        lista.replaceChildren(item('', `Medidas: ${cm(d.x)} × ${cm(d.z)} cm de base, ${cm(d.y)} cm de altura.`));
+
+        if (maior > 1.0) lista.append(item('erro', `Grande demais (${(maior).toFixed(2)} m). Provavelmente foi exportado em centímetros ou sem escala. No Blender, use Escala = medida real ÷ medida atual e aplique (Ctrl+A → Scale).`));
+        else if (maior < 0.04) lista.append(item('erro', `Pequeno demais (${cm(maior)} cm). A escala está errada: meça o prato de verdade com uma régua e corrija no Blender.`));
+        else lista.append(item('ok', 'Escala plausível para um prato. Confira com a régua: o diâmetro do prato real deve bater com a medida acima.'));
+
+        if (mb > 15) lista.append(item('erro', `Arquivo pesado (${mb.toFixed(1)} MB): vai demorar no 4G. Rode scripts/otimizar-modelo.sh (meta: até 8 MB).`));
+        else if (mb > 8) lista.append(item('alerta', `Arquivo de ${mb.toFixed(1)} MB. Funciona, mas o ideal é até 8 MB: rode scripts/otimizar-modelo.sh.`));
+        else lista.append(item('ok', `Tamanho do arquivo bom (${mb.toFixed(1)} MB).`));
+
+        const id = arquivo.name.replace(/\.glb$/i, '').toLowerCase().normalize('NFD').replace(/[^\w-]+/g, '-');
+        const pre = document.createElement('pre');
+        pre.textContent = JSON.stringify({
+          id, categoria: 'principais', nome: 'Nome do prato', descricao: '', preco: 0, tags: [],
+          imagem: `img/${id}.webp`, modelo: `modelos/${id}.glb`, modeloIos: null,
+        }, null, 2);
+        const dica = item('', `Copie o arquivo para modelos/${id}.glb e adicione este item em "pratos" no data/cardapio.json:`);
+        lista.append(dica);
+        $('#resultado').append(pre);
+      }, { once: true });
+    }
+
+    $('#arquivo').addEventListener('change', (e) => conferir(e.target.files[0]));
+    zona.addEventListener('dragover', (e) => { e.preventDefault(); zona.classList.add('arrastando'); });
+    zona.addEventListener('dragleave', () => zona.classList.remove('arrastando'));
+    zona.addEventListener('drop', (e) => { e.preventDefault(); zona.classList.remove('arrastando'); conferir(e.dataTransfer.files[0]); });
+  </script>
+</body>
+</html>

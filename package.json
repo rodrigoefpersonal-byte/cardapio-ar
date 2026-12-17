@@ -1,0 +1,18 @@
+{
+  "name": "cardapio-ar",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cardápio digital por QR Code com pratos 3D em realidade aumentada, em tamanho real.",
+  "scripts": {
+    "servir": "python3 -m http.server 8080",
+    "otimizar": "scripts/otimizar-modelo.sh",
+    "capas": "node scripts/gerar_posters.cjs",
+    "exemplos": "python3 scripts/gerar_pratos_exemplo.py",
+    "atualizar-vendor": "cp node_modules/@google/model-viewer/dist/model-viewer.min.js node_modules/qrcode-generator/dist/qrcode.js vendor/ && cp node_modules/three/examples/jsm/libs/draco/gltf/draco_decoder.js node_modules/three/examples/jsm/libs/draco/gltf/draco_decoder.wasm node_modules/three/examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js vendor/draco/"
+  },
+  "devDependencies": {
+    "@google/model-viewer": "^4.4.0",
+    "qrcode-generator": "^2.0.4",
+    "three": "^0.187.0"
+  }
+}

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fbf7f1">
+  <title>Cardápio</title>
+  <link rel="stylesheet" href="css/app.css">
+  <script src="vendor/qrcode.js" defer></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="topo">
+    <div class="topo-linha">
+      <h1 id="nome-restaurante">Cardápio</h1>
+      <span id="mesa" class="mesa" hidden></span>
+    </div>
+    <p id="slogan" class="slogan"></p>
+    <nav id="categorias" class="categorias" aria-label="Categorias"></nav>
+  </header>
+
+  <main id="cardapio" class="cardapio" aria-live="polite">
+    <p class="carregando">Carregando cardápio…</p>
+  </main>
+
+  <dialog id="detalhe" class="detalhe" aria-labelledby="detalhe-nome">
+    <div class="folha">
+      <button class="fechar" type="button" aria-label="Fechar">✕</button>
+      <div class="visor" id="visor"></div>
+      <div class="info">
+        <div class="info-linha">
+          <h2 id="detalhe-nome"></h2>
+          <span id="detalhe-preco" class="preco"></span>
+        </div>
+        <p id="detalhe-desc" class="desc"></p>
+        <p id="detalhe-tamanho" class="tamanho" hidden></p>
+        <div id="detalhe-acao"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <template id="tpl-visor">
+    <model-viewer
+      camera-controls
+      touch-action="pan-y"
+      ar
+      ar-modes="webxr scene-viewer quick-look"
+      ar-scale="fixed"
+      ar-placement="floor"
+      shadow-intensity="1"
+      shadow-softness="0.8"
+      environment-image="neutral"
+      exposure="1.05"
+      camera-orbit="0deg 60deg auto"
+      interaction-prompt="auto">
+      <button slot="ar-button" class="btn-ar" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Zm0 2.3 6.7 3.7L12 11.7 5.3 8 12 4.3ZM5 9.7l6 3.3v6.6l-6-3.3V9.7Zm8 9.9V13l6-3.3v6.6l-6 3.3Z"/></svg>
+        Ver na minha mesa
+      </button>
+      <div slot="progress-bar" class="progresso"><div class="progresso-barra"></div></div>
+    </model-viewer>
+  </template>
+</body>
+</html>

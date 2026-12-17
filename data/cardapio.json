@@ -1,0 +1,70 @@
+{
+  "restaurante": {
+    "nome": "Bistrô Modelo",
+    "slogan": "Veja cada prato na sua mesa antes de pedir",
+    "moeda": "BRL"
+  },
+  "categorias": [
+    { "id": "principais", "nome": "Pratos principais" },
+    { "id": "lanches", "nome": "Lanches" },
+    { "id": "sobremesas", "nome": "Sobremesas" },
+    { "id": "bebidas", "nome": "Bebidas" }
+  ],
+  "pratos": [
+    {
+      "id": "risoto",
+      "categoria": "principais",
+      "nome": "Risoto de cogumelos",
+      "descricao": "Arroz arbóreo cremoso, mix de cogumelos salteados, lascas de parmesão e salsinha.",
+      "preco": 58.9,
+      "tags": ["vegetariano"],
+      "imagem": "img/risoto.webp",
+      "modelo": "modelos/risoto.glb",
+      "modeloIos": null
+    },
+    {
+      "id": "salada-caesar",
+      "categoria": "principais",
+      "nome": "Salada Caesar com frango",
+      "descricao": "Alface romana, frango grelhado, croutons e molho caesar da casa.",
+      "preco": 42.0,
+      "tags": [],
+      "imagem": null,
+      "modelo": null,
+      "modeloIos": null
+    },
+    {
+      "id": "hamburguer",
+      "categoria": "lanches",
+      "nome": "Hambúrguer artesanal",
+      "descricao": "Blend de 180 g, cheddar, tomate e alface no pão brioche com gergelim. Acompanha fritas.",
+      "preco": 46.5,
+      "tags": ["mais pedido"],
+      "imagem": "img/hamburguer.webp",
+      "modelo": "modelos/hamburguer.glb",
+      "modeloIos": null
+    },
+    {
+      "id": "petit-gateau",
+      "categoria": "sobremesas",
+      "nome": "Petit gâteau",
+      "descricao": "Bolinho de chocolate com recheio cremoso, sorvete de creme, calda e frutas vermelhas.",
+      "preco": 29.9,
+      "tags": [],
+      "imagem": "img/petit-gateau.webp",
+      "modelo": "modelos/petit-gateau.glb",
+      "modeloIos": null
+    },
+    {
+      "id": "limonada",
+      "categoria": "bebidas",
+      "nome": "Limonada suíça",
+      "descricao": "Limão batido com leite condensado e gelo. 400 ml.",
+      "preco": 14.0,
+      "tags": [],
+      "imagem": null,
+      "modelo": null,
+      "modeloIos": null
+    }
+  ]
+}
