@@ -1,3 +1,6 @@
 node_modules/
 __pycache__/
 .DS_Store
+
+# imagens auxiliares do foto_para_3d.py (grade para editar os polígonos)
+fotos/*-grade.jpg

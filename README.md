@@ -18,6 +18,8 @@ QR da mesa → cardápio no navegador → toca no prato → "Ver na minha mesa" 
 | `scripts/otimizar-modelo.sh` | Deixa um prato escaneado leve para o celular. |
 | `scripts/gerar_posters.cjs` | Gera a capa de cada prato a partir do próprio modelo 3D. |
 | `scripts/gerar_pratos_exemplo.py` | Gera os 3 pratos de exemplo (risoto, hambúrguer, petit gâteau). |
+| `scripts/foto_para_3d.py` | Monta o 3D de um prato a partir de uma foto tirada de cima (veja abaixo). |
+| `fotos/` | Fotos usadas como textura: a foto de cima já endireitada (só o prato) e o recorte da lateral. |
 | `vendor/` | model-viewer (Google), decodificador Draco e gerador de QR, todos servidos pelo próprio site. |
 
 > Os 3 pratos que vêm junto são **modelos de exemplo, estilizados**, feitos por código e só para teste. Os de verdade vêm do escaneamento (veja abaixo).
@@ -68,6 +70,23 @@ O atributo `ar-scale="fixed"` impede que o cliente aumente ou diminua o prato, e
    npm run servir            # num terminal
    npm run capas             # em outro (precisa do Playwright: npm i -D playwright && npx playwright install chromium)
    ```
+
+### Atalho: 3D a partir de uma foto tirada de cima
+
+Quando ainda não dá para escanear, `scripts/foto_para_3d.py` monta um "relevo fotográfico" a partir de **uma foto tirada de cima** (é assim que foi feito o *Prato feito com lasanha*):
+
+1. A borda do prato na foto (uma elipse) é "endireitada" até virar um círculo, como se a foto fosse exatamente de cima.
+2. Cada alimento é marcado por um polígono, com a altura real em cm, em `scripts/pratos/<id>.json`. Um alimento pode ser um "bloco" (como a lasanha), com a lateral vestida por um recorte de uma foto de lado.
+3. O script levanta o relevo sobre um prato de louça em escala real e veste tudo com a própria foto.
+
+```bash
+python3 scripts/foto_para_3d.py scripts/pratos/pf-lasanha.json --foto foto-de-cima.jpg --grade
+npm run otimizar -- modelos/pf-lasanha.glb modelos/pf-lasanha.glb
+```
+
+Use `--grade` para gerar `fotos/<id>-grade.jpg` com as coordenadas e os polígonos desenhados, para ajustar a config.
+
+Visto de cima, o modelo fica igual à foto. De lado, as alturas são aproximadas, porque a foto não mostra embaixo dos anéis nem o outro lado das batatas. Por isso vale configurar `"camera"` no prato, para ele abrir mais de cima. Para um 3D completo, de todos os lados, o caminho continua sendo o escaneamento (passo 1).
 
 **O que costuma sair mal no escaneamento:** molho muito brilhante, sopa e caldos, copos e taças, vapor, folhas muito finas e qualquer coisa que derreta enquanto você fotografa. Para esses, fotografe rápido, use spray fosco (num prato que não vai ser servido) ou monte um prato só para a captura.
 

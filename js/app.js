@@ -31,6 +31,7 @@ function registrarEvento(nome, detalhes = {}) {
 }
 
 function formatarPreco(valor) {
+  if (valor == null) return ''; // prato ainda sem preço cadastrado
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: dados.restaurante.moeda || 'BRL' }).format(valor);
 }
 
@@ -131,6 +132,7 @@ async function abrirPrato(id) {
   mv.setAttribute('alt', `Modelo 3D de ${prato.nome}`);
   if (prato.imagem) mv.setAttribute('poster', prato.imagem);
   if (prato.modeloIos) mv.setAttribute('ios-src', prato.modeloIos);
+  if (prato.camera) mv.setAttribute('camera-orbit', prato.camera); // ângulo inicial próprio do prato
   // Sem modeloIos, o model-viewer gera o USDZ do iPhone automaticamente a partir do GLB.
   mv.setAttribute('src', prato.modelo);
   visor.append(mv);
