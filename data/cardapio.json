@@ -24,20 +24,6 @@
   ],
   "pratos": [
     {
-      "id": "pf-lasanha",
-      "categoria": "principais",
-      "nome": "Prato feito com lasanha",
-      "descricao": "Lasanha à bolonhesa gratinada, arroz, feijão, anéis empanados, batata frita e farofa.",
-      "preco": null,
-      "tags": [
-        "3D da foto real"
-      ],
-      "imagem": "img/pf-lasanha.webp",
-      "modelo": "modelos/pf-lasanha.glb",
-      "modeloIos": null,
-      "camera": "0deg 38deg auto"
-    },
-    {
       "id": "risoto",
       "categoria": "principais",
       "nome": "Risoto de cogumelos",
