@@ -88,6 +88,29 @@ Use `--grade` para gerar `fotos/<id>-grade.jpg` com as coordenadas e os polígon
 
 Visto de cima, o modelo fica igual à foto. De lado, as alturas são aproximadas, porque a foto não mostra embaixo dos anéis nem o outro lado das batatas. Por isso vale configurar `"camera"` no prato, para ele abrir mais de cima. Para um 3D completo, de todos os lados, o caminho continua sendo o escaneamento (passo 1).
 
+### 3D completo a partir de fotos em volta do prato (fotogrametria)
+
+Com **10 a 15 fotos tiradas em volta** (girando a bandeja ou andando em volta), `scripts/fotogrametria/` monta um 3D de todos os lados, vestido com as próprias fotos. Foi assim que saiu o *Hambúrguer duplo com fritas* (12 fotos de celular). Requer `pip install pycolmap trimesh scipy opencv-python pillow`.
+
+As fotos e o banco intermediário ficam numa pasta de trabalho **fora do repositório** (elas costumam mostrar pessoas e outras mesas); no repositório só entram a config, o `.glb` e a capa.
+
+```bash
+T=~/trabalho-hamburguer          # coloque as fotos em $T/fotos/<nome>.jpg
+C=scripts/pratos/hamburguer-fritas.json
+python3 scripts/fotogrametria/1_alinhar_fotos.py $C $T       # posição das câmeras + plano da mesa
+python3 scripts/fotogrametria/2_ajustar_coroa.py $C $T       # encaixa o pão de cima pelas fotos
+python3 scripts/fotogrametria/3_refinar_superficie.py $C $T  # relevo fino da superfície (estéreo)
+python3 scripts/fotogrametria/4_texturas.py $C $T            # cores tiradas das fotos
+python3 scripts/fotogrametria/5_exportar.py $C $T            # $T/saida/prato.glb
+npx -y @gltf-transform/cli@4 optimize $T/saida/prato.glb modelos/hamburguer-fritas.glb \
+  --compress draco --texture-compress auto --texture-size 2048 --simplify false --palette false
+PRATO=hamburguer-fritas npm run capas                         # com npm run servir rodando
+```
+
+Na config: `fotos` traz um polígono em volta da bandeja em cada foto (só ali se procuram pontos, porque o fundo muda quando a bandeja gira); `quadro` e `chao.bandeja` são medidos na prévia `saida/orto_previa.jpg` do passo 1; `knots` é o perfil do lanche (raio por altura) e `fritas` controla o relevo das batatas. A escala vem de `cm_por_unidade`: meça a bandeja ou o pão de verdade e ajuste.
+
+O lanche é modelado como um corpo "de revolução" com a coroa e o recheio encaixados pelas fotos e um relevo fino por cima; as batatas são um relevo arredondado sobre a bandeja. De ângulos parecidos com os das fotos fica igual ao real; de muito baixo (rente à mesa) as batatas parecem esticadas, porque nenhuma foto mostra por baixo delas.
+
 **O que costuma sair mal no escaneamento:** molho muito brilhante, sopa e caldos, copos e taças, vapor, folhas muito finas e qualquer coisa que derreta enquanto você fotografa. Para esses, fotografe rápido, use spray fosco (num prato que não vai ser servido) ou monte um prato só para a captura.
 
 ## Métricas

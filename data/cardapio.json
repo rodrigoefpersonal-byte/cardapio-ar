@@ -62,6 +62,21 @@
       "modeloIos": null
     },
     {
+      "id": "hamburguer-fritas",
+      "categoria": "lanches",
+      "nome": "Hambúrguer duplo com fritas",
+      "descricao": "Dois hambúrgueres, cheddar, ovo e bacon no pão com gergelim. Acompanha batata frita.",
+      "preco": null,
+      "tags": [
+        "3D da foto real"
+      ],
+      "imagem": "img/hamburguer-fritas.webp",
+      "modelo": "modelos/hamburguer-fritas.glb",
+      "modeloIos": null,
+      "camera": "25deg 62deg auto",
+      "capaCamera": "25deg 62deg auto"
+    },
+    {
       "id": "hamburguer",
       "categoria": "lanches",
       "nome": "Hambúrguer artesanal",
