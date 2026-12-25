@@ -87,6 +87,21 @@
       "modeloIos": null
     },
     {
+      "id": "agua-510ml",
+      "categoria": "bebidas",
+      "nome": "Água mineral sem gás 510 ml",
+      "descricao": "Garrafa de 510 ml, gelada.",
+      "preco": null,
+      "tags": [
+        "3D do vídeo real"
+      ],
+      "imagem": "img/agua-510ml.webp",
+      "modelo": "modelos/agua-510ml.glb",
+      "modeloIos": null,
+      "camera": "0deg 75deg auto",
+      "capaCamera": "0deg 75deg auto"
+    },
+    {
       "id": "limonada",
       "categoria": "bebidas",
       "nome": "Limonada suíça",

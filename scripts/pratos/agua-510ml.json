@@ -1,0 +1,152 @@
+{
+ "id": "agua-510ml",
+ "metodo": "vídeo girando (scripts/video_giro_para_3d.py)",
+ "nota": "Medidas em pixels lidas nos quadros do vídeo (1280x720 em pé, 15 quadros/s). O vídeo fica fora do repositório.",
+ "volume_ml": 540,
+ "giro": {
+  "inicio_s": 0,
+  "fim_s": 10.13,
+  "fps": 15
+ },
+ "perfil": {
+  "quadro": 0,
+  "y_topo": 52,
+  "y_base": 962,
+  "y_gargalo": 175,
+  "busca_px": 14,
+  "estimativa": [
+   [
+    50,
+    208,
+    366
+   ],
+   [
+    140,
+    203,
+    368
+   ],
+   [
+    150,
+    200,
+    372
+   ],
+   [
+    160,
+    222,
+    352
+   ],
+   [
+    200,
+    212,
+    352
+   ],
+   [
+    250,
+    160,
+    405
+   ],
+   [
+    300,
+    132,
+    425
+   ],
+   [
+    350,
+    126,
+    430
+   ],
+   [
+    440,
+    128,
+    430
+   ],
+   [
+    460,
+    133,
+    428
+   ],
+   [
+    690,
+    145,
+    415
+   ],
+   [
+    700,
+    150,
+    408
+   ],
+   [
+    950,
+    150,
+    405
+   ],
+   [
+    965,
+    165,
+    392
+   ]
+  ]
+ },
+ "camera": {
+  "foco_px": 1000,
+  "raio_rotulo_cm": 3.3,
+  "rotulo_frente_y": [
+   494,
+   667
+  ],
+  "rotulo_lado_y": [
+   470,
+   638
+  ],
+  "meia_largura_rotulo_px": 140
+ },
+ "rotulo": {
+  "matiz": [
+   40,
+   85
+  ],
+  "saturacao_min": 145,
+  "correcao_volta": 0.9172,
+  "girar_graus": 90
+ },
+ "tampa": {
+  "caixa_lado": [
+   205,
+   58,
+   368,
+   138
+  ],
+  "centro_x": 287,
+  "raio_px": 80,
+  "linhas_y": [
+   52,
+   140
+  ],
+  "topo": {
+   "tempo_s": 19.0,
+   "elipse": [
+    [
+     177,
+     496
+    ],
+    [
+     222,
+     240
+    ],
+    144
+   ],
+   "rotacao_graus": 240
+  }
+ },
+ "corpo": {
+  "cor": [
+   0.82,
+   0.89,
+   0.94,
+   0.4
+  ],
+  "rugosidade": 0.2,
+  "raio_canto_fundo_cm": 0.6,
+  "suavizar": 14
+ }
+}

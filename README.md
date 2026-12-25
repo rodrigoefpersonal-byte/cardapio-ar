@@ -111,6 +111,15 @@ Na config: `fotos` traz um polígono em volta da bandeja em cada foto (só ali s
 
 O lanche é modelado como um corpo "de revolução" com a coroa e o recheio encaixados pelas fotos e um relevo fino por cima; as batatas são um relevo arredondado sobre a bandeja. De ângulos parecidos com os das fotos fica igual ao real; de muito baixo (rente à mesa) as batatas parecem esticadas, porque nenhuma foto mostra por baixo delas.
 
+### 3D de garrafa, lata ou copo a partir de um vídeo girando
+
+Para itens redondos, basta um vídeo curto do item girando na frente da câmera (e um instante de cima, para a tampa). `scripts/video_giro_para_3d.py` tira a forma do contorno (corrigindo a perspectiva do celular), desenrola o rótulo quadro a quadro numa volta completa e monta corpo translúcido, rótulo e tampa. A escala vem do volume informado (ex.: 510 ml). Foi assim que saiu a *Água mineral 510 ml*:
+
+```bash
+python3 scripts/video_giro_para_3d.py scripts/pratos/agua-510ml.json --video video.mp4 --trabalho /tmp/agua --conferir
+npx -y @gltf-transform/cli@4 optimize /tmp/agua/garrafa.glb modelos/agua-510ml.glb --compress draco --texture-compress auto --simplify false --palette false
+```
+
 **O que costuma sair mal no escaneamento:** molho muito brilhante, sopa e caldos, copos e taças, vapor, folhas muito finas e qualquer coisa que derreta enquanto você fotografa. Para esses, fotografe rápido, use spray fosco (num prato que não vai ser servido) ou monte um prato só para a captura.
 
 ## Métricas
