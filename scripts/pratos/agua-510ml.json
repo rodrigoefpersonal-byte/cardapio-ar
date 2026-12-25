@@ -140,12 +140,12 @@
  },
  "corpo": {
   "cor": [
-   0.82,
-   0.89,
-   0.94,
-   0.4
+   0.25,
+   0.28,
+   0.3,
+   0.18
   ],
-  "rugosidade": 0.2,
+  "rugosidade": 0.06,
   "raio_canto_fundo_cm": 0.6,
   "suavizar": 14
  }
