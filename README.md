@@ -73,15 +73,15 @@ O atributo `ar-scale="fixed"` impede que o cliente aumente ou diminua o prato, e
 
 ### Atalho: 3D a partir de uma foto tirada de cima
 
-Quando ainda não dá para escanear, `scripts/foto_para_3d.py` monta um "relevo fotográfico" a partir de **uma foto tirada de cima** (é assim que foi feito o *Prato feito com lasanha*):
+Quando ainda não dá para escanear, `scripts/foto_para_3d.py` monta um "relevo fotográfico" a partir de **uma foto tirada de cima**:
 
 1. A borda do prato na foto (uma elipse) é "endireitada" até virar um círculo, como se a foto fosse exatamente de cima.
 2. Cada alimento é marcado por um polígono, com a altura real em cm, em `scripts/pratos/<id>.json`. Um alimento pode ser um "bloco" (como a lasanha), com a lateral vestida por um recorte de uma foto de lado.
 3. O script levanta o relevo sobre um prato de louça em escala real e veste tudo com a própria foto.
 
 ```bash
-python3 scripts/foto_para_3d.py scripts/pratos/pf-lasanha.json --foto foto-de-cima.jpg --grade
-npm run otimizar -- modelos/pf-lasanha.glb modelos/pf-lasanha.glb
+python3 scripts/foto_para_3d.py scripts/pratos/<prato>.json --foto foto-de-cima.jpg --grade
+npm run otimizar -- modelos/<prato>.glb modelos/<prato>.glb
 ```
 
 Use `--grade` para gerar `fotos/<id>-grade.jpg` com as coordenadas e os polígonos desenhados, para ajustar a config.

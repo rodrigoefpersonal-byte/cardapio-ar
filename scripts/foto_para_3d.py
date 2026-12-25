@@ -10,9 +10,9 @@ Como funciona:
     de lado, as alturas são aproximadas (a foto não mostra as laterais).
 
 Uso:
-  python3 scripts/foto_para_3d.py scripts/pratos/pf-lasanha.json --foto caminho/da/foto.jpg
+  python3 scripts/foto_para_3d.py scripts/pratos/<prato>.json --foto caminho/da/foto.jpg
       -> endireita a foto, salva só o prato em fotos/<id>-topo.jpg e gera modelos/<id>.glb
-  python3 scripts/foto_para_3d.py scripts/pratos/pf-lasanha.json
+  python3 scripts/foto_para_3d.py scripts/pratos/<prato>.json
       -> reaproveita fotos/<id>-topo.jpg (para ajustar alturas sem a foto original)
   --grade : salva fotos/<id>-grade.jpg com a grade de coordenadas e os polígonos, para editar a config.
 """
